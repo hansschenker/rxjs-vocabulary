@@ -273,6 +273,23 @@ Changes to the vocabulary should be made here first or reconciled here explicitl
 
 The compact family/strategy/parameter aliases and the 15-category consolidation are established here as version 1.0 of our project vocabulary. The source Strategy Atlas uses the older term Configuration; this reference uses Parameterization. The 55-strategy taxonomy is a reviewed teaching classification, not a proof of irreducibility. Exact behavior still requires the Observable protocol, implementation-specific contracts, and temporal traces or tests.
 
+## 4a. Reactive Semantic Grammar (RSG)
+
+**Composition of elementary reactive behavior · 13 December 2026**
+
+The [Reactive Semantic Grammar](reactive-semantic-grammar/README.md) extends this vocabulary with a constructive view: how to combine semantic elements into a reactive behavior and derive a readable semantic name.
+
+- [Value Selection](reactive-semantic-grammar/01-value-selection.md) — All, First, Last, Latest, Next, Nth, Matching, Distinct, Changed, Minimum, Maximum.
+- [Behavioral Qualification](reactive-semantic-grammar/02-behavioral-qualification.md) — With, When, While, Until, After, Before, Every, Unless, If, During.
+- [Temporal Strategies](reactive-semantic-grammar/03-temporal-strategies.md) — Leading, Trailing, Periodic, AfterSilence; the four temporal gates as a worked example.
+- [Semantic Composition](reactive-semantic-grammar/06-semantic-composition.md) and [Operator Mapping](reactive-semantic-grammar/08-rxjs-operator-mapping.md) — from intention to implementation.
+
+RSG is a composition layer over the existing four vocabularies, not a replacement or a fifth peer catalogue. Semantic aliases supplement the canonical family-qualified identifiers; the original family/strategy counts remain unchanged.
+
+Analysis discovers semantic elements. Construction combines semantic elements.
+
+Related projects: [Reactive Semantic Matrix](https://github.com/hansschenker/rxjs-rsm), [Reactive Knowledge Units](https://github.com/hansschenker/rxjs-rag), [Construction Engine plan](https://github.com/hansschenker/rxjs-cse-plan), [Knowledge Web](https://github.com/hansschenker/rxjs-knowledge-web).
+
 ## 5. Contributors
 
 - **Hans Schenker** — First Principles teaching direction, RxJS architectural intuition, iterative refinement and adoption of the vocabulary.
