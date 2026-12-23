@@ -1,12 +1,12 @@
 # Family → Strategy → Parameter
 
-[Read the Markdown table](RxJS-Family-Strategy-Parameter.md) · [Download the interactive HTML table](https://github.com/hansschenker/rxjs-vocabulary/raw/refs/heads/main/family-strategy-parameter/RxJS-Family-Strategy-Parameter.html) · [First Principles Vocabulary](../README.md)
+[**Open the interactive table on netxpert.ch**](https://netxpert.ch/rxjs-vocabulary/) · [Read the Markdown table](RxJS-Family-Strategy-Parameter.md) · [Download the interactive HTML table](https://github.com/hansschenker/rxjs-vocabulary/raw/refs/heads/main/family-strategy-parameter/RxJS-Family-Strategy-Parameter.html) · [First Principles Vocabulary](../README.md)
 
 **RxJS 7.8.2 · 11 families · 55 strategies · 15 parameter categories**
 
 A reader can ask, “Where else does this parameter appear?” A language model given the same table can ask, “Which row fits this intention, and what do I still need to know?” The relationships between the three columns make both questions possible.
 
-Open the downloaded HTML file in a browser. Choose **Families** for the overview, **Strategies** to compare behaviors or **Parameters** to see the details. The table works offline. Its links to the Strategy Atlas need a network connection.
+Choose **Families** for the overview, **Strategies** to compare behaviors or **Parameters** to see the details. The table works offline. Its links to the Strategy Atlas need a network connection.
 
 ## One table, two uses
 
