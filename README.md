@@ -33,6 +33,12 @@ flowchart TD
 
 The four vocabularies are the inputs to an architectural decision. Implementation is the realization, not a fifth vocabulary in this catalogue.
 
+### Family → Strategy → Parameter
+
+[Read the table](family-strategy-parameter/RxJS-Family-Strategy-Parameter.md) · [Download the interactive HTML](https://github.com/hansschenker/rxjs-vocabulary/raw/refs/heads/main/family-strategy-parameter/RxJS-Family-Strategy-Parameter.html) · [How humans and LLMs use the table](family-strategy-parameter/README.md)
+
+The table connects the 11 families, 55 strategies and 15 parameter categories in vocabularies II–IV. Open the downloaded HTML in a browser to expand a family or filter by parameter. Try `n = 5` in `BND.Count` and `LIF.Take`. What happens to the sixth value?
+
 ## I. Topology — Structural vocabulary
 
 Use the established [Typed Dataflow Topology (TDT)](https://github.com/hansschenker/rxjs-tdt) and [Cω type notation](https://github.com/hansschenker/rxjs-type-notation).

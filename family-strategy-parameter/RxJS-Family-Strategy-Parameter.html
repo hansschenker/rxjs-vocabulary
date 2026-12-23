@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RxJS 7.8.2 · Family → Strategy → Parameter</title>
+<style>
+:root{--ink:#182e39;--sub:#465f68;--blue:#144f97;--teal:#006955;--line:#d7e2e4;--paper:#fff;--wash:#f3f7f7;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--pos:0px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);font:15px/1.47 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+main{max-width:1200px;margin:auto;padding:32px 36px 52px}
+a{color:var(--blue);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:12px;line-height:1;font-size:13px;font-weight:650;letter-spacing:.09em;text-transform:uppercase}
+.mark svg{width:31px;height:31px;stroke:var(--teal)}
+.mast a{font-size:14px;font-weight:550}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(36px,4.4vw,57px);line-height:1.15;font-weight:500;letter-spacing:-.04em;margin:28px 0 12px}
+h1 span{font-family:Arial,sans-serif;color:var(--teal);font-weight:400;font-size:.82em;vertical-align:.02em}
+p{margin:6px 0}
+.summary{color:var(--sub);font-size:16px;max-width:64em;margin-bottom:18px}
+code{font-family:var(--mono);font-size:.93em}
+.controls{background:var(--wash);padding:12px 0 12px;position:sticky;top:0;z-index:3}
+.bar,.seg,.results{display:flex;align-items:center}
+.bar{justify-content:space-between;gap:12px}
+.results{justify-content:space-between;gap:15px;margin-top:10px;color:var(--sub);font-size:13px;line-height:1.35}
+#clear{font-size:13px;text-decoration:underline;text-underline-offset:2px;color:var(--blue);background:none;padding:0 3px}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:transparent}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #208cb5;outline-offset:3px}
+.seg{padding:3px;background:#e0e9ea;border:1px solid #cedcde;border-radius:9px;gap:2px}
+.seg button{padding:7px 14px;border-radius:6px;color:#35505d;font-size:14px;line-height:1.4;font-weight:550}
+.seg button[aria-pressed=true]{color:#fff;background:#183f49;box-shadow:0 1px 3px #192e331f}
+.seg button[aria-pressed=false]:hover{background:#f5fafb}
+.search,select{border:1px solid #bcced2;border-radius:8px;background:white;font-size:14px;height:43px}
+.search{flex:1;display:flex;align-items:center;gap:9px;padding:0 12px;min-width:185px}
+.search svg{flex-shrink:0;width:18px;height:18px;stroke:var(--sub);fill:none}
+.search input{border:0;background:transparent;width:100%;min-width:0;height:100%;padding:0}
+.search:focus-within{outline:2px solid #208cb5;outline-offset:2px}
+.search input:focus{outline:0}
+select{width:232px;padding:0 10px}
+table{background:var(--paper);width:100%;border-spacing:0;font-size:14px;table-layout:fixed;box-shadow:0 1px 4px #132f3910;border:1px solid var(--line);border-top:none}
+th,td{padding:10px 19px;vertical-align:middle;text-align:left;overflow-wrap:anywhere}
+th{font-weight:600}
+col:nth-child(1){width:27%}col:nth-child(2){width:26%}
+thead th{position:sticky;top:var(--pos);background:#e1ebed;z-index:2;color:#38535d;font-size:11px;text-transform:uppercase;letter-spacing:.11em;padding-block:12px;border-block:1px solid #ccd9dc}
+tr.family{background:#173b46;color:#fff}
+.family th,.family td{padding-block:12px}
+.family td:nth-child(2){font-size:17px;letter-spacing:.005em;font-weight:600}
+.family td:last-child{color:#e3f2f3;font-size:14px}
+.trig{display:inline-flex;align-items:center;gap:10px;font:600 15px var(--mono);letter-spacing:0;text-align:left;padding:4px 0;width:100%;white-space:nowrap}
+.trig svg{width:15px;height:15px;flex:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.trig[aria-expanded=true] svg{transform:rotate(90deg)}
+.family .trig{letter-spacing:.04em;font-size:16px;color:#a8f5dd}
+.trig:hover{text-decoration:underline;text-underline-offset:4px}
+.strat{background:#f0f5fb}
+.strat th,.strat td{border-bottom:1px solid #dbe6ee;padding-block:9px}
+.strat th{padding-left:41px;position:relative}
+.strat .trig{color:var(--blue);font-size:14px}
+.strat td:nth-child(2){font-weight:600}
+.strat td:last-child{font-family:var(--mono);font-size:13px;line-height:1.55;color:#314b68}
+.strat td a{color:inherit;text-decoration:none}
+.strat td a:hover{color:var(--blue);text-decoration:underline}
+.par th,.par td{padding-block:9px;border-bottom:1px solid #e5ebec}
+.par td:last-child{color:var(--sub)}
+.par th{padding-left:80px;position:relative;color:var(--teal)}
+.par th::before{content:"";position:absolute;left:48px;top:0;width:20px;height:50%;border-bottom:1px solid #b5cdd0;border-left:1px solid #b5cdd0;border-bottom-left-radius:5px}
+.par:not(.end) th::after{content:"";position:absolute;left:48px;top:50%;bottom:0;border-left:1px solid #b5cdd0}
+.par code{font-weight:650;background:#e6f5ef;border-radius:4px;padding:3px 6px;font-size:14px}
+.par:hover{background:#f6fcfa}
+.par.match{background:#ecfaf4}
+.par.match code{background:#096955;color:white}
+.par.null code{color:var(--sub);background:#f3f4f5}
+#empty{background:white;padding:35px 20px;border:1px solid var(--line);text-align:center}
+footer{font-size:14px;color:var(--sub);max-width:920px;padding:20px 0}
+footer p{margin:10px 0}
+[hidden]{display:none!important}
+@media screen and (max-width:980px){
+main{padding:24px 18px}.bar{flex-wrap:wrap;gap:10px}.seg{order:1}.seg button{padding-inline:10px}.strat th{padding-left:25px}th,td{padding-inline:12px}.par th{padding-left:65px}.par th::before,.par:not(.end) th::after{left:33px}.trig{gap:6px}.strat .trig{font-size:13px}col:nth-child(1){width:29%}col:nth-child(2){width:25%}}
+@media screen and (max-width:770px){
+main{padding:20px 12px}.mast a{font-size:12px}.mark{font-size:11px}.mark svg{width:24px;height:24px}h1{font-size:clamp(22px,5.7vw,38px);margin-top:22px}.summary{font-size:14px;margin-bottom:6px}.seg{order:-1;width:100%}.seg button{flex:1;padding:5px 2px;font-size:13px}.search,select{height:38px;min-width:0;font-size:13px}.search{padding-inline:8px;gap:5px}select{width:44%;padding-left:5px}.results{font-size:12px}.results #clear{white-space:nowrap}.controls{padding-block:8px}
+table,tbody{display:block}colgroup,thead{display:none}tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;border-bottom:1px solid #dce5e7}tr th,tr td{display:block}tr td:last-child{grid-column:1/-1;font-size:13px}tr th, tr td:nth-child(2){font-size:13px}
+table tbody tr th,table tbody tr td:nth-child(2),table tbody tr td:last-child,table tbody tr th:first-child{padding:7px 8px;border:0}table tbody tr td:last-child{padding:0 8px 9px 30px}
+table tbody .strat th:first-child{padding-left:14px}.strat .trig{font-size:clamp(10.7px,3vw,13px);white-space:normal;gap:4px}.strat td:last-child{font-size:12.5px}
+.family td:nth-child(2){font-size:15px}.family .trig{font-size:14px}table tbody .par th:first-child{padding-left:50px}.par th::before,.par:not(.end) th::after{left:21px}
+table tbody .par td:last-child{padding-left:50px}.par code{font-size:13px}.par:not(.end) th::after{display:none}
+}
+@media (max-height:530px){.controls,thead th{position:static}}
+@media print{
+@page{margin:13mm 11mm}
+body{background:white}main{padding:0}.controls,.mast a{display:none}h1{font-size:27pt;margin-top:8px}.summary,footer{font-size:9pt}
+table{display:table;font-size:9pt}colgroup{display:table-column-group}thead{display:table-header-group}tbody{display:table-row-group}
+tr{display:table-row;break-inside:avoid}.family,.strat{break-after:avoid}
+table tbody tr th,table tbody tr td,tr th,tr td,table tbody tr td:last-child,table tbody .par td:last-child{display:table-cell;font-size:9pt!important;padding:5px 7px}
+thead th{position:static}.trig{font-size:9pt!important;padding:0}.trig svg{display:none}
+table tbody .strat th:first-child{padding-left:18px}table tbody .par th:first-child{padding-left:36px}.par th::before,.par th::after{display:none}.par code{font-size:9pt}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="mast"><div class="mark"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke-width="2"><path d="M5 9v7h7m4 4v7h7"/><circle cx="5" cy="5" r="3.5"/><circle cx="16" cy="16" r="3.5"/><circle cx="27" cy="27" r="3.5"/></svg>RxJS 7.8.2 &nbsp; / &nbsp; First principles</div><a href="https://github.com/hansschenker/rxjs-vocabulary/blob/05635d1a614d25b221551a5b7bfedb207074eb96/README.md" target="_blank" rel="noopener">Source on GitHub ↗︎</a></div>
+<h1>Family <span>→</span> Strategy <span>→</span> Parameter</h1>
+<p class="summary">Choose a family, expand a strategy and see how its parameters shape the behavior.</p>
+</header>
+<div class="controls" hidden>
+<div class="bar">
+<div class="seg" role="group" aria-label="Show through this level">
+<button data-level="1" aria-pressed="false">Families</button>
+<button data-level="2" aria-pressed="false">Strategies</button>
+<button data-level="3" aria-pressed="true">Parameters</button>
+</div>
+<label class="search"><svg aria-hidden="true" viewBox="0 0 24 24" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input aria-label="Search the vocabulary" type="search" placeholder="Search…" autocomplete="off"></label>
+<select aria-label="Filter by parameter category"><option value="">All parameters</option><option value="fn">fn · Functions</option><option value="sel">sel · Selectors</option><option value="cmp">cmp · Comparators</option><option value="val">val · Values</option><option value="n">n · Counts</option><option value="idx">idx · Positions</option><option value="dt">dt · Durations</option><option value="sig$">sig$ · Control signals</option><option value="src$">src$ · Input sources</option><option value="max">max · Concurrency limits</option><option value="mode">mode · Behavioral modes</option><option value="repr">repr · Representations</option><option value="dist">dist · Distributors</option><option value="conn">conn · Connection and lifecycle</option><option value="sched">sched · Scheduling and clocks</option></select>
+</div>
+<div class="results"><span role="status" aria-live="polite" id="stats">11 families · 55 strategies · 15 parameter categories</span><button id="clear" hidden>Clear filters</button></div>
+</div>
+<table aria-label="RxJS families, their strategies and parameter categories">
+<colgroup><col><col><col></colgroup>
+<thead><tr><th scope="col">Hierarchy</th><th scope="col">Meaning</th><th scope="col">Responsibility, example or parameter role</th></tr></thead>
+<tbody><tr class="family" data-alias=""><th scope="row"><button class="trig" aria-expanded="true" aria-label="BND · Boundary"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>BND</button></th><td>Boundary</td><td>Organize values into groups</td></tr>
+<tr class="strat" data-ops="bufferCount, windowCount"><th scope="row"><button class="trig" aria-expanded="true" aria-label="BND.Count · Count boundary"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>BND.Count</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#boundary-count" target="_blank" rel="noopener" title="Open the Strategy Atlas">Count boundary</a></td><td>bufferCount(5, 2)</td></tr>
+<tr class="par" data-kind="n"><th scope="row"><code>n</code></th><td>Counts</td><td>Number of values in a full group</td></tr>
+<tr class="par end" data-kind="idx"><th scope="row"><code>idx</code></th><td>Positions</td><td>Optional step between group starts, measured in values</td></tr>
+<tr class="strat" data-ops="bufferTime, windowTime"><th scope="row"><button class="trig" aria-expanded="true" aria-label="BND.Time · Time boundary"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>BND.Time</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#boundary-time" target="_blank" rel="noopener" title="Open the Strategy Atlas">Time boundary</a></td><td>bufferTime(1000, 500, 20)</td></tr>
+<tr class="par" data-kind="dt"><th scope="row"><code>dt</code></th><td>Durations</td><td>Group duration and optional interval between openings, in ms</td></tr>
+<tr class="par" data-kind="n"><th scope="row"><code>n</code></th><td>Counts</td><td>Optional maximum group size</td></tr>
+<tr class="par end" data-kind="sched"><th scope="row"><code>sched</code></th><td>Scheduling and clocks</td><td>Scheduler for opening and closing groups</td></tr>
+<tr class="strat" data-ops="buffer, window"><th scope="row"><button class="trig" aria-expanded="true" aria-label="BND.Signal · Signal boundary"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>BND.Signal</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#boundary-signal" target="_blank" rel="noopener" title="Open the Strategy Atlas">Signal boundary</a></td><td>buffer(save$)</td></tr>
+<tr class="par end" data-kind="sig$"><th scope="row"><code>sig$</code></th><td>Control signals</td><td>Each control value closes the current group and opens the next</td></tr>
+<tr class="strat" data-ops="bufferToggle, windowToggle"><th scope="row"><button class="trig" aria-expanded="true" aria-label="BND.Toggle · Opening and closing"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>BND.Toggle</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#boundary-toggle" target="_blank" rel="noopener" title="Open the Strategy Atlas">Opening and closing</a></td><td>bufferToggle(down$, () =&gt; up$)</td></tr>
+<tr class="par" data-kind="sig$"><th scope="row"><code>sig$</code></th><td>Control signals</td><td>Opening events</td></tr>
+<tr class="par end" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Choose a closing source for each opening</td></tr>
+<tr class="strat" data-ops="bufferWhen, windowWhen"><th scope="row"><button class="trig" aria-expanded="true" aria-label="BND.Closing · Successive closing selector"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>BND.Closing</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#boundary-selector" target="_blank" rel="noopener" title="Open the Strategy Atlas">Successive closing selector</a></td><td>bufferWhen(nextClose)</td></tr>
+<tr class="par end" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Choose a fresh closing source for each successive group</td></tr>
+<tr class="strat" data-ops="groupBy"><th scope="row"><button class="trig" aria-expanded="true" aria-label="BND.Key · Key boundary"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>BND.Key</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#boundary-key" target="_blank" rel="noopener" title="Open the Strategy Atlas">Key boundary</a></td><td>groupBy(order =&gt; order.customerId)</td></tr>
+<tr class="par" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Choose the group key and optionally its elements and lifetime</td></tr>
+<tr class="par end" data-kind="dist"><th scope="row"><code>dist</code></th><td>Distributors</td><td>Optional connector for each group</td></tr>
+<tr class="strat" data-ops="toArray"><th scope="row"><button class="trig" aria-expanded="true" aria-label="BND.Completion · Completion boundary"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>BND.Completion</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#boundary-completion" target="_blank" rel="noopener" title="Open the Strategy Atlas">Completion boundary</a></td><td>toArray()</td></tr>
+<tr class="par end null" data-kind="-"><th scope="row"><code>—</code></th><td>No parameter</td><td>No argument. Source completion releases the array.</td></tr>
+</tbody>
+<tbody><tr class="family" data-alias=""><th scope="row"><button class="trig" aria-expanded="true" aria-label="CON · Concurrency"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>CON</button></th><td>Concurrency</td><td>Admit and manage overlapping work</td></tr>
+<tr class="strat" data-ops="mergeMap, mergeAll"><th scope="row"><button class="trig" aria-expanded="true" aria-label="CON.Overlap · Overlap"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>CON.Overlap</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#concurrency-merge" target="_blank" rel="noopener" title="Open the Strategy Atlas">Overlap</a></td><td>mergeMap(upload, 4)</td></tr>
+<tr class="par" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Choose a Branch for each admitted value</td></tr>
+<tr class="par" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>Alternatively, supply Branches directly to mergeAll</td></tr>
+<tr class="par" data-kind="max"><th scope="row"><code>max</code></th><td>Concurrency limits</td><td>Maximum number of active Branches. Further work waits in a queue.</td></tr>
+<tr class="par" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Optional accumulation logic in mergeScan</td></tr>
+<tr class="par end" data-kind="val"><th scope="row"><code>val</code></th><td>Values</td><td>Initial state for mergeScan</td></tr>
+<tr class="strat" data-ops="switchMap, switchAll"><th scope="row"><button class="trig" aria-expanded="true" aria-label="CON.Latest · Replace with latest"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>CON.Latest</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#concurrency-switch" target="_blank" rel="noopener" title="Open the Strategy Atlas">Replace with latest</a></td><td>switchMap(search)</td></tr>
+<tr class="par" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Choose the new Branch after disconnecting the previous one</td></tr>
+<tr class="par" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>Alternatively, supply Branches directly to switchAll</td></tr>
+<tr class="par" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>State update that selects a Branch in switchScan</td></tr>
+<tr class="par end" data-kind="val"><th scope="row"><code>val</code></th><td>Values</td><td>Initial state for switchScan</td></tr>
+<tr class="strat" data-ops="concatMap, concatAll"><th scope="row"><button class="trig" aria-expanded="true" aria-label="CON.Queue · Queue"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>CON.Queue</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#concurrency-concat" target="_blank" rel="noopener" title="Open the Strategy Atlas">Queue</a></td><td>concatMap(save)</td></tr>
+<tr class="par" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Choose a Branch when the queued value reaches the front</td></tr>
+<tr class="par end" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>Alternatively, supply Branches directly to concatAll</td></tr>
+<tr class="strat" data-ops="exhaustMap, exhaustAll CON.IgnoreWbusy"><th scope="row"><button class="trig" aria-expanded="true" aria-label="CON.Ignore · Ignore while busy"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>CON.Ignore</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#concurrency-exhaust" target="_blank" rel="noopener" title="Open the Strategy Atlas">Ignore while busy</a></td><td>exhaustMap(login)</td></tr>
+<tr class="par" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Choose a Branch only while idle</td></tr>
+<tr class="par end" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>Alternatively, supply Branches directly to exhaustAll</td></tr>
+</tbody>
+<tbody><tr class="family" data-alias=""><th scope="row"><button class="trig" aria-expanded="true" aria-label="COO · Coordination"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>COO</button></th><td>Coordination</td><td>Coordinate multiple input streams</td></tr>
+<tr class="strat" data-ops="merge, mergeWith"><th scope="row"><button class="trig" aria-expanded="true" aria-label="COO.Concurrent · Concurrent inputs"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>COO.Concurrent</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#coordination-concurrent" target="_blank" rel="noopener" title="Open the Strategy Atlas">Concurrent inputs</a></td><td>merge(clicks$, keys$)</td></tr>
+<tr class="par" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>Fixed inputs whose values can interleave</td></tr>
+<tr class="par end" data-kind="max"><th scope="row"><code>max</code></th><td>Concurrency limits</td><td>Optional limit on concurrent inputs in merge</td></tr>
+<tr class="strat" data-ops="concat, concatWith"><th scope="row"><button class="trig" aria-expanded="true" aria-label="COO.Sequential · Sequential inputs"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>COO.Sequential</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#coordination-sequential" target="_blank" rel="noopener" title="Open the Strategy Atlas">Sequential inputs</a></td><td>concat(cache$, remote$)</td></tr>
+<tr class="par end" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>Ordered inputs, each started after its predecessor completes</td></tr>
+<tr class="strat" data-ops="combineLatest, withLatestFrom"><th scope="row"><button class="trig" aria-expanded="true" aria-label="COO.Latest · Latest values"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>COO.Latest</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#coordination-latest" target="_blank" rel="noopener" title="Open the Strategy Atlas">Latest values</a></td><td>combineLatest([a$, b$])<span aria-label=" or "> &nbsp; / &nbsp; </span>a$.pipe(withLatestFrom(b$))</td></tr>
+<tr class="par" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>Inputs that each supply a latest value</td></tr>
+<tr class="par" data-kind="mode"><th scope="row"><code>mode</code></th><td>Behavioral modes</td><td>Any input triggers combineLatest. Only the primary triggers withLatestFrom. Both need a value from every input.</td></tr>
+<tr class="par end" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Optional projection of the combined values</td></tr>
+<tr class="strat" data-ops="zip, zipWith"><th scope="row"><button class="trig" aria-expanded="true" aria-label="COO.Pair · Positional pairing"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>COO.Pair</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#coordination-positional" target="_blank" rel="noopener" title="Open the Strategy Atlas">Positional pairing</a></td><td>zip(names$, scores$)</td></tr>
+<tr class="par" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>Inputs paired by position</td></tr>
+<tr class="par end" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Optional projection of each tuple</td></tr>
+<tr class="strat" data-ops="race, raceWith"><th scope="row"><button class="trig" aria-expanded="true" aria-label="COO.Race · First responder"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>COO.Race</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#coordination-race" target="_blank" rel="noopener" title="Open the Strategy Atlas">First responder</a></td><td>race(local$, remote$)</td></tr>
+<tr class="par end" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>Competing inputs. The first value wins. An earlier error or completion can end the race.</td></tr>
+<tr class="strat" data-ops="forkJoin"><th scope="row"><button class="trig" aria-expanded="true" aria-label="COO.Join · Completion join"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>COO.Join</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#coordination-completion-join" target="_blank" rel="noopener" title="Open the Strategy Atlas">Completion join</a></td><td>forkJoin({ user: user$, cart: cart$ })</td></tr>
+<tr class="par" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>Each input must provide a value and complete for a result</td></tr>
+<tr class="par end" data-kind="repr"><th scope="row"><code>repr</code></th><td>Representations</td><td>Array or named record of final values</td></tr>
+<tr class="strat" data-ops="combineLatestAll, zipAll"><th scope="row"><button class="trig" aria-expanded="true" aria-label="COO.Collect · Collect then coordinate"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>COO.Collect</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#coordination-collect-then-coordinate" target="_blank" rel="noopener" title="Open the Strategy Atlas">Collect then coordinate</a></td><td>combineLatestAll()<span aria-label=" or "> &nbsp; / &nbsp; </span>zipAll()</td></tr>
+<tr class="par" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>An outer source supplies Branches until it completes</td></tr>
+<tr class="par" data-kind="mode"><th scope="row"><code>mode</code></th><td>Behavioral modes</td><td>Combine latest values or pair by position after collection</td></tr>
+<tr class="par end" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Optional projection of the combined values</td></tr>
+</tbody>
+<tbody><tr class="family" data-alias=""><th scope="row"><button class="trig" aria-expanded="true" aria-label="LIF · Lifetime"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>LIF</button></th><td>Lifetime</td><td>Control the active portion and lifetime of execution</td></tr>
+<tr class="strat" data-ops="take, takeLast, takeWhile"><th scope="row"><button class="trig" aria-expanded="true" aria-label="LIF.Take · Take selected portion"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>LIF.Take</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#lifetime-take" target="_blank" rel="noopener" title="Open the Strategy Atlas">Take selected portion</a></td><td>take(5)<span aria-label=" or "> &nbsp; / &nbsp; </span>takeWhile(isValid, true)</td></tr>
+<tr class="par" data-kind="n"><th scope="row"><code>n</code></th><td>Counts</td><td>How many values to take</td></tr>
+<tr class="par" data-kind="idx"><th scope="row"><code>idx</code></th><td>Positions</td><td>Take from the beginning or the end</td></tr>
+<tr class="par" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Alternatively, keep taking while a predicate holds</td></tr>
+<tr class="par end" data-kind="mode"><th scope="row"><code>mode</code></th><td>Behavioral modes</td><td>Optionally include the first failing value with takeWhile</td></tr>
+<tr class="strat" data-ops="skip, skipUntil, skipWhile"><th scope="row"><button class="trig" aria-expanded="true" aria-label="LIF.Skip · Skip selected portion"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>LIF.Skip</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#lifetime-skip" target="_blank" rel="noopener" title="Open the Strategy Atlas">Skip selected portion</a></td><td>skip(2)<span aria-label=" or "> &nbsp; / &nbsp; </span>skipUntil(ready$)</td></tr>
+<tr class="par" data-kind="n"><th scope="row"><code>n</code></th><td>Counts</td><td>How many values to skip</td></tr>
+<tr class="par" data-kind="idx"><th scope="row"><code>idx</code></th><td>Positions</td><td>Skip from the beginning or the end</td></tr>
+<tr class="par" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Alternatively, skip while a predicate holds</td></tr>
+<tr class="par end" data-kind="sig$"><th scope="row"><code>sig$</code></th><td>Control signals</td><td>Or start forwarding when a control source emits</td></tr>
+<tr class="strat" data-ops="takeUntil"><th scope="row"><button class="trig" aria-expanded="true" aria-label="LIF.Terminate · Terminate on control"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>LIF.Terminate</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#lifetime-terminate" target="_blank" rel="noopener" title="Open the Strategy Atlas">Terminate on control</a></td><td>takeUntil(stop$)</td></tr>
+<tr class="par end" data-kind="sig$"><th scope="row"><code>sig$</code></th><td>Control signals</td><td>The first control value completes the output and closes the source connection. Completion of the control source alone has no effect.</td></tr>
+<tr class="strat" data-ops="repeat, repeatWhen"><th scope="row"><button class="trig" aria-expanded="true" aria-label="LIF.Repeat · Repeat execution"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>LIF.Repeat</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#lifetime-reconnect" target="_blank" rel="noopener" title="Open the Strategy Atlas">Repeat execution</a></td><td>repeat({ count: 3, delay: 500 })</td></tr>
+<tr class="par" data-kind="n"><th scope="row"><code>n</code></th><td>Counts</td><td>Total executions, including the first</td></tr>
+<tr class="par" data-kind="dt"><th scope="row"><code>dt</code></th><td>Durations</td><td>Optional wait after successful completion</td></tr>
+<tr class="par" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Alternatively, choose a delay signal for each repeat</td></tr>
+<tr class="par end" data-kind="sig$"><th scope="row"><code>sig$</code></th><td>Control signals</td><td>A value from the delay source starts the next execution</td></tr>
+<tr class="strat" data-ops="single"><th scope="row"><button class="trig" aria-expanded="true" aria-label="LIF.Validate · Validate cardinality"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>LIF.Validate</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#lifetime-validate" target="_blank" rel="noopener" title="Open the Strategy Atlas">Validate cardinality</a></td><td>single(isSelected)</td></tr>
+<tr class="par end" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Optional predicate. Exactly one value must match.</td></tr>
+</tbody>
+<tbody><tr class="family" data-alias="INS Inspection"><th scope="row"><button class="trig" aria-expanded="true" aria-label="OBS · Observation"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>OBS</button></th><td>Observation</td><td>Inspect values and lifecycle</td></tr>
+<tr class="strat" data-ops="tap"><th scope="row"><button class="trig" aria-expanded="true" aria-label="OBS.Values · Observe values"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>OBS.Values</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#observation-value" target="_blank" rel="noopener" title="Open the Strategy Atlas">Observe values</a></td><td>tap(logValue)</td></tr>
+<tr class="par end" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Inspect each next value</td></tr>
+<tr class="strat" data-ops="tap({ error, complete })"><th scope="row"><button class="trig" aria-expanded="true" aria-label="OBS.Termination · Observe termination"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>OBS.Termination</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#observation-terminal" target="_blank" rel="noopener" title="Open the Strategy Atlas">Observe termination</a></td><td>tap({ error: logError, complete: done })</td></tr>
+<tr class="par end" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Inspect error or complete. Early cancellation invokes neither hook.</td></tr>
+<tr class="strat" data-ops="finalize"><th scope="row"><button class="trig" aria-expanded="true" aria-label="OBS.Connection · Observe connection lifecycle"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>OBS.Connection</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#observation-connection" target="_blank" rel="noopener" title="Open the Strategy Atlas">Observe connection lifecycle</a></td><td>finalize(cleanup)</td></tr>
+<tr class="par" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Run cleanup on completion, error or cancellation</td></tr>
+<tr class="par end" data-kind="conn"><th scope="row"><code>conn</code></th><td>Connection and lifecycle</td><td>Select the connection phase with tap hooks or finalize</td></tr>
+</tbody>
+<tbody><tr class="family" data-alias=""><th scope="row"><button class="trig" aria-expanded="true" aria-label="PRO · Protocol"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>PRO</button></th><td>Protocol</td><td>Encode or decode notifications</td></tr>
+<tr class="strat" data-ops="materialize"><th scope="row"><button class="trig" aria-expanded="true" aria-label="PRO.Encode · Encode signals"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>PRO.Encode</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#protocol-encode" target="_blank" rel="noopener" title="Open the Strategy Atlas">Encode signals</a></td><td>materialize()</td></tr>
+<tr class="par end" data-kind="repr"><th scope="row"><code>repr</code></th><td>Representations</td><td>Fixed output form. Each notification becomes a value. No argument.</td></tr>
+<tr class="strat" data-ops="dematerialize"><th scope="row"><button class="trig" aria-expanded="true" aria-label="PRO.Decode · Decode signals"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>PRO.Decode</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#protocol-decode" target="_blank" rel="noopener" title="Open the Strategy Atlas">Decode signals</a></td><td>dematerialize()</td></tr>
+<tr class="par end" data-kind="repr"><th scope="row"><code>repr</code></th><td>Representations</td><td>Fixed input form. Notification values become next, error or complete. No argument.</td></tr>
+</tbody>
+<tbody><tr class="family" data-alias=""><th scope="row"><button class="trig" aria-expanded="true" aria-label="ERR · Error &amp; Recovery"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>ERR</button></th><td>Error &amp; Recovery</td><td>Handle failures and recover</td></tr>
+<tr class="strat" data-ops="Default Observable protocol"><th scope="row"><button class="trig" aria-expanded="true" aria-label="ERR.Propagate · Propagate error"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>ERR.Propagate</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#recovery-propagate" target="_blank" rel="noopener" title="Open the Strategy Atlas">Propagate error</a></td><td>Default error propagation</td></tr>
+<tr class="par end null" data-kind="-"><th scope="row"><code>—</code></th><td>No parameter</td><td>No argument. The protocol forwards the error downstream.</td></tr>
+<tr class="strat" data-ops="throwIfEmpty"><th scope="row"><button class="trig" aria-expanded="true" aria-label="ERR.Generate · Generate failure"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>ERR.Generate</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#recovery-fail" target="_blank" rel="noopener" title="Open the Strategy Atlas">Generate failure</a></td><td>throwIfEmpty(makeError)</td></tr>
+<tr class="par end" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Optional error factory for an empty completion</td></tr>
+<tr class="strat" data-ops="catchError"><th scope="row"><button class="trig" aria-expanded="true" aria-label="ERR.Replace · Replace source"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>ERR.Replace</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#recovery-replace" target="_blank" rel="noopener" title="Open the Strategy Atlas">Replace source</a></td><td>catchError(recover)</td></tr>
+<tr class="par end" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Choose a replacement source using the error and the caught source</td></tr>
+<tr class="strat" data-ops="retry, retryWhen"><th scope="row"><button class="trig" aria-expanded="true" aria-label="ERR.Retry · Reconnect on failure"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>ERR.Retry</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#recovery-reconnect" target="_blank" rel="noopener" title="Open the Strategy Atlas">Reconnect on failure</a></td><td>retry({ count: 2, delay: 500 })</td></tr>
+<tr class="par" data-kind="n"><th scope="row"><code>n</code></th><td>Counts</td><td>Additional attempts after failure, excluding the first execution</td></tr>
+<tr class="par" data-kind="dt"><th scope="row"><code>dt</code></th><td>Durations</td><td>Optional wait after an error</td></tr>
+<tr class="par" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Alternatively, choose a delay signal from the error and retry count</td></tr>
+<tr class="par" data-kind="sig$"><th scope="row"><code>sig$</code></th><td>Control signals</td><td>A value from the delay source triggers another attempt</td></tr>
+<tr class="par end" data-kind="mode"><th scope="row"><code>mode</code></th><td>Behavioral modes</td><td>Optionally reset the retry counter on a successful next</td></tr>
+<tr class="strat" data-ops="onErrorResumeNextWith"><th scope="row"><button class="trig" aria-expanded="true" aria-label="ERR.Resume · Resume next source"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>ERR.Resume</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#recovery-resume" target="_blank" rel="noopener" title="Open the Strategy Atlas">Resume next source</a></td><td>onErrorResumeNextWith(backup$)</td></tr>
+<tr class="par end" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>Ordered successors to connect after an error or completion</td></tr>
+</tbody>
+<tbody><tr class="family" data-alias=""><th scope="row"><button class="trig" aria-expanded="true" aria-label="SCH · Scheduling"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>SCH</button></th><td>Scheduling</td><td>Schedule connections or notifications</td></tr>
+<tr class="strat" data-ops="subscribeOn"><th scope="row"><button class="trig" aria-expanded="true" aria-label="SCH.Connection · Schedule connection"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>SCH.Connection</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#scheduling-connection" target="_blank" rel="noopener" title="Open the Strategy Atlas">Schedule connection</a></td><td>subscribeOn(asyncScheduler, 50)</td></tr>
+<tr class="par" data-kind="sched"><th scope="row"><code>sched</code></th><td>Scheduling and clocks</td><td>Scheduler that starts the upstream connection</td></tr>
+<tr class="par end" data-kind="dt"><th scope="row"><code>dt</code></th><td>Durations</td><td>Optional wait before connecting</td></tr>
+<tr class="strat" data-ops="observeOn"><th scope="row"><button class="trig" aria-expanded="true" aria-label="SCH.Notifications · Schedule notifications"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>SCH.Notifications</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#scheduling-notification" target="_blank" rel="noopener" title="Open the Strategy Atlas">Schedule notifications</a></td><td>observeOn(asyncScheduler, 50)</td></tr>
+<tr class="par" data-kind="sched"><th scope="row"><code>sched</code></th><td>Scheduling and clocks</td><td>Scheduler that delivers next, error and complete downstream</td></tr>
+<tr class="par end" data-kind="dt"><th scope="row"><code>dt</code></th><td>Durations</td><td>Optional delay for each notification</td></tr>
+</tbody>
+<tbody><tr class="family" data-alias=""><th scope="row"><button class="trig" aria-expanded="true" aria-label="SHR · Sharing"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>SHR</button></th><td>Sharing</td><td>Share execution and distribute values</td></tr>
+<tr class="strat" data-ops="share, multicast, publish"><th scope="row"><button class="trig" aria-expanded="true" aria-label="SHR.Live · Broadcast live"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>SHR.Live</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#sharing-broadcast" target="_blank" rel="noopener" title="Open the Strategy Atlas">Broadcast live</a></td><td>share()</td></tr>
+<tr class="par" data-kind="dist"><th scope="row"><code>dist</code></th><td>Distributors</td><td>Live distributor, a Subject by default</td></tr>
+<tr class="par end" data-kind="conn"><th scope="row"><code>conn</code></th><td>Connection and lifecycle</td><td>Connect on the first subscriber and reset on zero subscribers, error or completion by default</td></tr>
+<tr class="strat" data-ops="BehaviorSubject, publishBehavior"><th scope="row"><button class="trig" aria-expanded="true" aria-label="SHR.Current · Retain current value"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>SHR.Current</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#sharing-current" target="_blank" rel="noopener" title="Open the Strategy Atlas">Retain current value</a></td><td>new BehaviorSubject(initial)</td></tr>
+<tr class="par" data-kind="val"><th scope="row"><code>val</code></th><td>Values</td><td>Initial value for the current state</td></tr>
+<tr class="par" data-kind="dist"><th scope="row"><code>dist</code></th><td>Distributors</td><td>BehaviorSubject retains the latest value while active</td></tr>
+<tr class="par end" data-kind="conn"><th scope="row"><code>conn</code></th><td>Connection and lifecycle</td><td>When used as a connector, the sharing setup controls upstream ownership</td></tr>
+<tr class="strat" data-ops="shareReplay, publishReplay"><th scope="row"><button class="trig" aria-expanded="true" aria-label="SHR.Replay · Replay retained history"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>SHR.Replay</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#sharing-replay" target="_blank" rel="noopener" title="Open the Strategy Atlas">Replay retained history</a></td><td>shareReplay({ bufferSize: 1, refCount: true })</td></tr>
+<tr class="par" data-kind="n"><th scope="row"><code>n</code></th><td>Counts</td><td>Maximum number of retained values</td></tr>
+<tr class="par" data-kind="dt"><th scope="row"><code>dt</code></th><td>Durations</td><td>Optional time window for retained values</td></tr>
+<tr class="par" data-kind="sched"><th scope="row"><code>sched</code></th><td>Scheduling and clocks</td><td>Clock used to check the age of retained values</td></tr>
+<tr class="par" data-kind="dist"><th scope="row"><code>dist</code></th><td>Distributors</td><td>ReplaySubject holds the retained history</td></tr>
+<tr class="par end" data-kind="conn"><th scope="row"><code>conn</code></th><td>Connection and lifecycle</td><td>refCount controls disconnection at zero subscribers. A successful completion stays cached. An error resets the share.</td></tr>
+<tr class="strat" data-ops="AsyncSubject, publishLast"><th scope="row"><button class="trig" aria-expanded="true" aria-label="SHR.Final · Share final result"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>SHR.Final</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#sharing-final" target="_blank" rel="noopener" title="Open the Strategy Atlas">Share final result</a></td><td>new AsyncSubject()</td></tr>
+<tr class="par" data-kind="dist"><th scope="row"><code>dist</code></th><td>Distributors</td><td>AsyncSubject retains the final value, if any</td></tr>
+<tr class="par end" data-kind="conn"><th scope="row"><code>conn</code></th><td>Connection and lifecycle</td><td>Successful completion releases the result. A shared connection controls upstream ownership.</td></tr>
+<tr class="strat" data-ops="connectable, connect, refCount"><th scope="row"><button class="trig" aria-expanded="true" aria-label="SHR.Connection · Manage shared connection"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>SHR.Connection</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#sharing-connection-management" target="_blank" rel="noopener" title="Open the Strategy Atlas">Manage shared connection</a></td><td>connectable(source$)<span aria-label=" or "> &nbsp; / &nbsp; </span>connect(select)</td></tr>
+<tr class="par" data-kind="conn"><th scope="row"><code>conn</code></th><td>Connection and lifecycle</td><td>Manual, reference-counted or scoped connection</td></tr>
+<tr class="par" data-kind="dist"><th scope="row"><code>dist</code></th><td>Distributors</td><td>Connector factory for shared delivery</td></tr>
+<tr class="par end" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Choose the output of a scoped connection with connect</td></tr>
+<tr class="strat" data-ops="share reset options"><th scope="row"><button class="trig" aria-expanded="true" aria-label="SHR.Reset · Reset shared execution"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>SHR.Reset</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#sharing-reset" target="_blank" rel="noopener" title="Open the Strategy Atlas">Reset shared execution</a></td><td>share({ resetOnRefCountZero: () =&gt; timer(500) })</td></tr>
+<tr class="par" data-kind="conn"><th scope="row"><code>conn</code></th><td>Connection and lifecycle</td><td>Reset on error, completion or zero subscribers according to the share options</td></tr>
+<tr class="par" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Optional factory for a reset signal</td></tr>
+<tr class="par end" data-kind="sig$"><th scope="row"><code>sig$</code></th><td>Control signals</td><td>A value from the chosen signal triggers the reset</td></tr>
+</tbody>
+<tbody><tr class="family" data-alias=""><th scope="row"><button class="trig" aria-expanded="true" aria-label="TIM · Timing"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>TIM</button></th><td>Timing</td><td>Regulate temporal behavior</td></tr>
+<tr class="strat" data-ops="delay, delayWhen"><th scope="row"><button class="trig" aria-expanded="true" aria-label="TIM.Delay · Delay each value"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>TIM.Delay</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#timing-delay" target="_blank" rel="noopener" title="Open the Strategy Atlas">Delay each value</a></td><td>delay(500)<span aria-label=" or "> &nbsp; / &nbsp; </span>delayWhen(untilReady)</td></tr>
+<tr class="par" data-kind="dt"><th scope="row"><code>dt</code></th><td>Durations</td><td>Fixed delay or due date</td></tr>
+<tr class="par" data-kind="sched"><th scope="row"><code>sched</code></th><td>Scheduling and clocks</td><td>Scheduler for a fixed delay</td></tr>
+<tr class="par" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Alternatively, choose a duration source per value</td></tr>
+<tr class="par end" data-kind="sig$"><th scope="row"><code>sig$</code></th><td>Control signals</td><td>Optional control source that delays the initial subscription in delayWhen</td></tr>
+<tr class="strat" data-ops="debounce, debounceTime"><th scope="row"><button class="trig" aria-expanded="true" aria-label="TIM.Quiet · Wait for quietness"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>TIM.Quiet</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#timing-debounce" target="_blank" rel="noopener" title="Open the Strategy Atlas">Wait for quietness</a></td><td>debounceTime(300)<span aria-label=" or "> &nbsp; / &nbsp; </span>debounce(quietFor)</td></tr>
+<tr class="par" data-kind="dt"><th scope="row"><code>dt</code></th><td>Durations</td><td>Quiet period restarted on every new value</td></tr>
+<tr class="par" data-kind="sched"><th scope="row"><code>sched</code></th><td>Scheduling and clocks</td><td>Scheduler for the fixed quiet period</td></tr>
+<tr class="par end" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Alternatively, choose a fresh duration source per value</td></tr>
+<tr class="strat" data-ops="throttle, throttleTime"><th scope="row"><button class="trig" aria-expanded="true" aria-label="TIM.Limit · Limit rate"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>TIM.Limit</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#timing-throttle" target="_blank" rel="noopener" title="Open the Strategy Atlas">Limit rate</a></td><td>throttleTime(500)<span aria-label=" or "> &nbsp; / &nbsp; </span>throttle(limitFor)</td></tr>
+<tr class="par" data-kind="dt"><th scope="row"><code>dt</code></th><td>Durations</td><td>Duration of the rate limit</td></tr>
+<tr class="par" data-kind="sched"><th scope="row"><code>sched</code></th><td>Scheduling and clocks</td><td>Scheduler for a fixed duration</td></tr>
+<tr class="par" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Alternatively, choose a duration source for each new interval</td></tr>
+<tr class="par end" data-kind="mode"><th scope="row"><code>mode</code></th><td>Behavioral modes</td><td>Leading and trailing release options</td></tr>
+<tr class="strat" data-ops="audit, auditTime"><th scope="row"><button class="trig" aria-expanded="true" aria-label="TIM.Audit · Release latest at interval end"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>TIM.Audit</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#timing-audit" target="_blank" rel="noopener" title="Open the Strategy Atlas">Release latest at interval end</a></td><td>auditTime(500)<span aria-label=" or "> &nbsp; / &nbsp; </span>audit(auditFor)</td></tr>
+<tr class="par" data-kind="dt"><th scope="row"><code>dt</code></th><td>Durations</td><td>Interval started by the first value while idle</td></tr>
+<tr class="par" data-kind="sched"><th scope="row"><code>sched</code></th><td>Scheduling and clocks</td><td>Scheduler for the fixed interval</td></tr>
+<tr class="par end" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Alternatively, choose a duration source when the interval opens</td></tr>
+<tr class="strat" data-ops="sample, sampleTime"><th scope="row"><button class="trig" aria-expanded="true" aria-label="TIM.Sample · Sample on a signal"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>TIM.Sample</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#timing-sample" target="_blank" rel="noopener" title="Open the Strategy Atlas">Sample on a signal</a></td><td>sample(tick$)<span aria-label=" or "> &nbsp; / &nbsp; </span>sampleTime(500)</td></tr>
+<tr class="par" data-kind="sig$"><th scope="row"><code>sig$</code></th><td>Control signals</td><td>Sampling events release the latest pending value</td></tr>
+<tr class="par" data-kind="dt"><th scope="row"><code>dt</code></th><td>Durations</td><td>Alternatively, sample at a fixed period</td></tr>
+<tr class="par end" data-kind="sched"><th scope="row"><code>sched</code></th><td>Scheduling and clocks</td><td>Scheduler for periodic sampling</td></tr>
+<tr class="strat" data-ops="timeout"><th scope="row"><button class="trig" aria-expanded="true" aria-label="TIM.Deadline · Enforce deadline"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>TIM.Deadline</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#timing-deadline" target="_blank" rel="noopener" title="Open the Strategy Atlas">Enforce deadline</a></td><td>timeout({ first: 1000, each: 500 })</td></tr>
+<tr class="par" data-kind="dt"><th scope="row"><code>dt</code></th><td>Durations</td><td>Deadline for the first value or maximum wait between values</td></tr>
+<tr class="par" data-kind="mode"><th scope="row"><code>mode</code></th><td>Behavioral modes</td><td>Apply the limit to the first value, each interval or both</td></tr>
+<tr class="par" data-kind="sched"><th scope="row"><code>sched</code></th><td>Scheduling and clocks</td><td>Scheduler that tracks the deadline</td></tr>
+<tr class="par end" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Optional fallback source after the timed-out connection closes</td></tr>
+<tr class="strat" data-ops="timestamp, timeInterval"><th scope="row"><button class="trig" aria-expanded="true" aria-label="TIM.Measure · Measure time"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>TIM.Measure</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#timing-measure" target="_blank" rel="noopener" title="Open the Strategy Atlas">Measure time</a></td><td>timestamp()<span aria-label=" or "> &nbsp; / &nbsp; </span>timeInterval()</td></tr>
+<tr class="par" data-kind="sched"><th scope="row"><code>sched</code></th><td>Scheduling and clocks</td><td>Clock that supplies the measurement</td></tr>
+<tr class="par end" data-kind="mode"><th scope="row"><code>mode</code></th><td>Behavioral modes</td><td>Absolute timestamp or elapsed interval</td></tr>
+</tbody>
+<tbody><tr class="family" data-alias=""><th scope="row"><button class="trig" aria-expanded="true" aria-label="VAL · Value"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>VAL</button></th><td>Value</td><td>Transform, select and accumulate values</td></tr>
+<tr class="strat" data-ops="map"><th scope="row"><button class="trig" aria-expanded="true" aria-label="VAL.Project · Project values"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>VAL.Project</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#value-project" target="_blank" rel="noopener" title="Open the Strategy Atlas">Project values</a></td><td>map(priceWithTax)</td></tr>
+<tr class="par" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Compute an output for each input</td></tr>
+<tr class="par end" data-kind="val"><th scope="row"><code>val</code></th><td>Values</td><td>Constant result or fixed property key used by the projection</td></tr>
+<tr class="strat" data-ops="filter, find, partition"><th scope="row"><button class="trig" aria-expanded="true" aria-label="VAL.Select · Select or suppress values"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>VAL.Select</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#value-select" target="_blank" rel="noopener" title="Open the Strategy Atlas">Select or suppress values</a></td><td>filter(isReady)<span aria-label=" or "> &nbsp; / &nbsp; </span>elementAt(2, fallback)</td></tr>
+<tr class="par" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Predicate for matching values</td></tr>
+<tr class="par" data-kind="idx"><th scope="row"><code>idx</code></th><td>Positions</td><td>Alternatively, choose a position, the first match or the last</td></tr>
+<tr class="par" data-kind="val"><th scope="row"><code>val</code></th><td>Values</td><td>Optional default for operators such as elementAt</td></tr>
+<tr class="par end" data-kind="mode"><th scope="row"><code>mode</code></th><td>Behavioral modes</td><td>Forward matches, split into two outputs or suppress all values</td></tr>
+<tr class="strat" data-ops="scan, reduce, pairwise"><th scope="row"><button class="trig" aria-expanded="true" aria-label="VAL.Accumulate · Accumulate or summarize"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>VAL.Accumulate</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#value-fold" target="_blank" rel="noopener" title="Open the Strategy Atlas">Accumulate or summarize</a></td><td>scan(sum, 0)<span aria-label=" or "> &nbsp; / &nbsp; </span>reduce(sum, 0)</td></tr>
+<tr class="par" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Reducer for state updates or predicate for count</td></tr>
+<tr class="par" data-kind="val"><th scope="row"><code>val</code></th><td>Values</td><td>Optional starting state</td></tr>
+<tr class="par" data-kind="cmp"><th scope="row"><code>cmp</code></th><td>Comparators</td><td>Ordering for min or max</td></tr>
+<tr class="par end" data-kind="mode"><th scope="row"><code>mode</code></th><td>Behavioral modes</td><td>Emit updates with scan or a final result on completion with reduce</td></tr>
+<tr class="strat" data-ops="distinct, distinctUntilChanged"><th scope="row"><button class="trig" aria-expanded="true" aria-label="VAL.Deduplicate · Suppress duplicates"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>VAL.Deduplicate</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#value-deduplicate" target="_blank" rel="noopener" title="Open the Strategy Atlas">Suppress duplicates</a></td><td>distinct(keyOf, flush$)<span aria-label=" or "> &nbsp; / &nbsp; </span>distinctUntilChanged(equal)</td></tr>
+<tr class="par" data-kind="sel"><th scope="row"><code>sel</code></th><td>Selectors</td><td>Choose the key used for comparison</td></tr>
+<tr class="par" data-kind="cmp"><th scope="row"><code>cmp</code></th><td>Comparators</td><td>Optional equality test for distinctUntilChanged</td></tr>
+<tr class="par" data-kind="sig$"><th scope="row"><code>sig$</code></th><td>Control signals</td><td>Optional signal that clears the keys remembered by distinct</td></tr>
+<tr class="par end" data-kind="mode"><th scope="row"><code>mode</code></th><td>Behavioral modes</td><td>Compare with all seen keys or only the last emitted key</td></tr>
+<tr class="strat" data-ops="sequenceEqual"><th scope="row"><button class="trig" aria-expanded="true" aria-label="VAL.Compare · Compare sequences"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>VAL.Compare</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#value-compare" target="_blank" rel="noopener" title="Open the Strategy Atlas">Compare sequences</a></td><td>sequenceEqual(other$, equal)</td></tr>
+<tr class="par" data-kind="src$"><th scope="row"><code>src$</code></th><td>Input sources</td><td>The other sequence to compare</td></tr>
+<tr class="par end" data-kind="cmp"><th scope="row"><code>cmp</code></th><td>Comparators</td><td>Optional equality test for corresponding values</td></tr>
+<tr class="strat" data-ops="every, isEmpty"><th scope="row"><button class="trig" aria-expanded="true" aria-label="VAL.Evaluate · Evaluate a property"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>VAL.Evaluate</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#value-quantify" target="_blank" rel="noopener" title="Open the Strategy Atlas">Evaluate a property</a></td><td>every(isValid)<span aria-label=" or "> &nbsp; / &nbsp; </span>isEmpty()</td></tr>
+<tr class="par" data-kind="fn"><th scope="row"><code>fn</code></th><td>Functions</td><td>Predicate for every</td></tr>
+<tr class="par end" data-kind="mode"><th scope="row"><code>mode</code></th><td>Behavioral modes</td><td>Test all values or check for emptiness. isEmpty takes no argument.</td></tr>
+<tr class="strat" data-ops="startWith, endWith, defaultIfEmpty"><th scope="row"><button class="trig" aria-expanded="true" aria-label="VAL.Introduce · Introduce values"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>VAL.Introduce</button></th><td><a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md#value-supplement" target="_blank" rel="noopener" title="Open the Strategy Atlas">Introduce values</a></td><td>startWith(initial)<span aria-label=" or "> &nbsp; / &nbsp; </span>defaultIfEmpty(fallback)</td></tr>
+<tr class="par" data-kind="val"><th scope="row"><code>val</code></th><td>Values</td><td>Values to add or a fallback value</td></tr>
+<tr class="par end" data-kind="mode"><th scope="row"><code>mode</code></th><td>Behavioral modes</td><td>Add at the start, on completion or only on empty completion</td></tr>
+</tbody>
+</table>
+<div id="empty" hidden>No matching strategies. Try another term or clear the filters.</div>
+<footer>
+<p><strong>How to read the table.</strong> In <code>bufferCount(5, 2)</code>, <code>n = 5</code> sets the group size and <code>idx = 2</code> starts a group every two values. The groups overlap. Time values in the examples are in milliseconds. A slash separates alternative examples. Parameters can describe a choice of input, operator or connection policy as well as a function argument.</p>
+<p><strong>Execution.</strong> A Branch is an inner Observable. Subscribing connects the workflow. Disconnecting a Branch stops its delivery. The producer’s teardown determines whether the underlying work stops. Sharing determines which subscribers use the same execution.</p>
+<p><strong>Naming.</strong> The README uses <code>CON.Ignore</code> for “ignore while busy” and <code>OBS</code> for Observation. The proposed alternatives are <code>CON.IgnoreWbusy</code> and <code>INS</code> for Inspection.</p>
+<p>Based on Hans Schenker’s <a href="https://github.com/hansschenker/rxjs-vocabulary/blob/05635d1a614d25b221551a5b7bfedb207074eb96/README.md" target="_blank" rel="noopener">First Principles Vocabulary</a> and <a href="https://github.com/hansschenker/rxjs-55-strategies/blob/0591956ba102c175d6568531b8a88ee945e7411e/STRATEGIES.md" target="_blank" rel="noopener">Strategy Atlas</a>, created with OpenAI ChatGPT. The table maps the Atlas configurations to the README’s 15 parameter categories. It shows representative choices for each strategy. Each strategy name links to its Atlas entry.</p>
+</footer>
+</main>
+<script>
+const one=s=>document.querySelector(s);
+const all=s=>[...document.querySelectorAll(s)];
+const field=one('input'),category=one('select'),clear=one('#clear'),stats=one('#stats');
+const levels=all('[data-level]');
+const groups=all('tbody').map(body=>{
+  const f=body.querySelector('.family');
+  const items=[...body.querySelectorAll('.strat')].map(s=>{
+    const pars=[];let after=s.nextElementSibling;
+    while(after?.classList.contains('par')){pars.push(after);after=after.nextElementSibling}
+    const haystack=[f.textContent,f.dataset.alias,s.textContent,s.dataset.ops,...pars.map(p=>p.textContent)].join(' ').toLowerCase();
+    return {s,pars,haystack,open:true};
+  });
+  return {body,f,items,open:true};
+});
+const countLabel=(n,s,p=s+'s')=>n+' '+(n===1?s:p);
+function show(){
+  const tokens=field.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const selected=category.value,filtering=Boolean(tokens.length||selected);
+  let fc=0,sc=0;
+  const kinds=new Set();
+  for(const g of groups){
+    let any=false;
+    g.f.querySelector('button').setAttribute('aria-expanded',String(g.open));
+    for(const r of g.items){
+      const match=(!selected||r.pars.some(p=>p.dataset.kind===selected))&&tokens.every(t=>r.haystack.includes(t));
+      if(match){any=true;sc++}
+      r.s.hidden=!match||!g.open;
+      r.s.querySelector('button').setAttribute('aria-expanded',String(r.open));
+      for(const p of r.pars){
+        const kind=p.dataset.kind;
+        if(match&&kind!=='-')kinds.add(kind);
+        p.hidden=r.s.hidden||!r.open;
+        p.classList.toggle('match',Boolean(selected&&selected===kind));
+      }
+    }
+    g.body.hidden=!any;
+    if(any)fc++;
+  }
+  stats.textContent=[countLabel(fc,'family','families'),countLabel(sc,'strategy','strategies'),selected?'Highlighted parameter · '+selected:countLabel(kinds.size,'parameter category','parameter categories')].join('  ·  ');
+  clear.hidden=!filtering;one('#empty').hidden=!!sc;
+  const active=groups.filter(g=>!g.body.hidden);
+  const items=active.flatMap(g=>g.items).filter(r=>!r.s.hidden);
+  const level=!sc?0:active.every(g=>!g.open)?1:active.some(g=>!g.open)?0:items.every(r=>r.open)?3:items.every(r=>!r.open)?2:0;
+  levels.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.level===level)));
+}
+function depth(n){
+  const y=one('header').getBoundingClientRect().bottom;
+  for(const g of groups){g.open=n>1;for(const r of g.items)r.open=n>2}
+  show();
+  if(y<0)window.scrollTo(0,one('header').offsetTop+one('header').offsetHeight);
+}
+for(const g of groups){
+  g.f.querySelector('button').onclick=()=>{g.open=!g.open;show()};
+  for(const r of g.items)r.s.querySelector('button').onclick=()=>{r.open=!r.open;show()};
+}
+levels.forEach(b=>b.onclick=()=>depth(+b.dataset.level));
+field.oninput=category.onchange=()=>depth(3);
+clear.onclick=()=>{category.value='';field.value='';depth(3);field.focus({preventScroll:true})};
+one('.controls').hidden=false;
+const adjust=()=>document.documentElement.style.setProperty('--pos',one('.controls').offsetHeight+'px');
+if('ResizeObserver' in window)new ResizeObserver(adjust).observe(one('.controls'));
+window.addEventListener('resize',adjust);show();adjust();
+
+</script>
+</body>
+</html>
